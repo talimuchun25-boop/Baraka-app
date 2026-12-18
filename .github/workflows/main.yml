@@ -1,0 +1,41 @@
+name: Build Baraka APK (Android 15)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodni yuklab olish
+        uses: actions/checkout@v4
+
+      - name: ZIP faylni ochish
+        run: unzip -o Baraka_Android_Studio_Loyiha.zip -d project
+
+      - name: Android 15 (API 35) ga moslash
+        run: |
+          sed -i -E 's/(compileSdk|targetSdk)(Version)?[ =]+[0-9]+/\1 35/g' project/BarakaAndroid/app/build.gradle
+
+      - name: Java 17 o'rnatish
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Gradle o'rnatish
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: APK yig'ish
+        working-directory: project/BarakaAndroid
+        run: gradle assembleDebug
+
+      - name: Tayyor APK ni saqlash
+        uses: actions/upload-artifact@v4
+        with:
+          name: Baraka-Android15-APK
+          path: project/BarakaAndroid/app/build/outputs/apk/debug/*.apk
